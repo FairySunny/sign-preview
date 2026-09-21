@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 
@@ -40,8 +41,8 @@ public class PreviewHud {
             case BLOCK:
                 var blockEntity = level.getBlockEntity(((BlockHitResult)hitResult).getBlockPos());
                 if (blockEntity instanceof SignBlockEntity signBlockEntity) {
-                    boolean front = isCameraFacingSignFront(camera, signBlockEntity, tickDelta);
-                    signPreviewHud.render(graphics, signBlockEntity, front);
+                    var slot = getSignSlotCameraIsFacing(camera, signBlockEntity, tickDelta);
+                    signPreviewHud.render(graphics, signBlockEntity, slot);
                 }
                 break;
             case ENTITY:
@@ -56,18 +57,18 @@ public class PreviewHud {
         }
     }
 
-    private static boolean isCameraFacingSignFront(Entity camera, SignBlockEntity sign, float tickDelta) {
+    private static SignTextSlot getSignSlotCameraIsFacing(Entity camera, SignBlockEntity sign, float tickDelta) {
         var cameraPos = camera.getEyePosition(tickDelta);
 
-        // SignBlockEntity.isFacingFrontText
+        // SignBlockEntity.getSlotPlayerIsFacing
         if (sign.getBlockState().getBlock() instanceof SignBlock signBlock) {
             var vec3 = signBlock.getSignHitboxCenterPosition(sign.getBlockState());
             double d = cameraPos.x - (sign.getBlockPos().getX() + vec3.x);
             double e = cameraPos.z - (sign.getBlockPos().getZ() + vec3.z);
             float f = signBlock.getYRotationDegrees(sign.getBlockState());
-            float g = (float)(Mth.atan2(e, d) * 180 / Math.PI) - 90F;
-            return Mth.degreesDifferenceAbs(f, g) <= 90F;
+            float g = (float)(Mth.atan2(e, d) * (180F / (float)Math.PI)) - 90F;
+            return Mth.degreesDifferenceAbs(f, g) <= 90F ? SignTextSlot.FRONT : SignTextSlot.BACK;
         }
-        return false;
+        return SignTextSlot.FRONT;
     }
 }

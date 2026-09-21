@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.inventory.HangingSignEditScreen;
 import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import org.apache.commons.lang3.function.Consumers;
 import org.apache.commons.lang3.function.Predicates;
 import org.apache.commons.lang3.function.Suppliers;
@@ -27,8 +28,8 @@ public class SignPreviewHud {
     }
 
     private static class SignRenderer extends SignEditScreen implements Consumer<GuiGraphicsExtractor> {
-        SignRenderer(SignBlockEntity blockEntity, boolean front, Minecraft minecraft) {
-            super(blockEntity, front, minecraft.isTextFilteringEnabled());
+        SignRenderer(SignBlockEntity blockEntity, SignTextSlot slot, Minecraft minecraft) {
+            super(blockEntity, slot, minecraft.isTextFilteringEnabled());
 
             width = minecraft.getWindow().getGuiScaledWidth();
             ((AbstractSignEditScreenAccessor)this).signpreview$setSignField(new DummyTextFieldHelper());
@@ -41,8 +42,8 @@ public class SignPreviewHud {
     }
 
     private static class HangingSignRenderer extends HangingSignEditScreen implements Consumer<GuiGraphicsExtractor> {
-        HangingSignRenderer(SignBlockEntity blockEntity, boolean front, Minecraft minecraft) {
-            super(blockEntity, front, minecraft.isTextFilteringEnabled());
+        HangingSignRenderer(SignBlockEntity blockEntity, SignTextSlot slot, Minecraft minecraft) {
+            super(blockEntity, slot, minecraft.isTextFilteringEnabled());
 
             width = minecraft.getWindow().getGuiScaledWidth();
             ((AbstractSignEditScreenAccessor)this).signpreview$setSignField(new DummyTextFieldHelper());
@@ -60,12 +61,12 @@ public class SignPreviewHud {
         this.minecraft = minecraft;
     }
 
-    public void render(GuiGraphicsExtractor graphics, SignBlockEntity blockEntity, boolean front) {
+    public void render(GuiGraphicsExtractor graphics, SignBlockEntity blockEntity, SignTextSlot slot) {
         Consumer<GuiGraphicsExtractor> renderer;
         if (blockEntity instanceof HangingSignBlockEntity) {
-            renderer = new HangingSignRenderer(blockEntity, front, minecraft);
+            renderer = new HangingSignRenderer(blockEntity, slot, minecraft);
         } else {
-            renderer = new SignRenderer(blockEntity, front, minecraft);
+            renderer = new SignRenderer(blockEntity, slot, minecraft);
         }
 
         renderer.accept(graphics);

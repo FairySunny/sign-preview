@@ -20,7 +20,7 @@ public class ItemFrameMapPreviewHud {
         int width = minecraft.getWindow().getGuiScaledWidth();
         int height = minecraft.getWindow().getGuiScaledHeight();
 
-        // CartographyTableScreen.renderMap
+        // CartographyTableScreen.extractMap
         graphics.pose().pushMatrix();
         graphics.pose().translate(width / 2.0F - 64.0F, height / 2.0F - 64.0F);
         var mapRenderState = new MapRenderState();
