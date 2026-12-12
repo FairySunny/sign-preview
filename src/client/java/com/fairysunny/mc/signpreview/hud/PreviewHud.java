@@ -2,6 +2,7 @@ package com.fairysunny.mc.signpreview.hud;
 
 import com.fairysunny.mc.signpreview.SignPreview;
 import com.fairysunny.mc.signpreview.mixin.LocalPlayerAccessor;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -14,28 +15,35 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 
-public class PreviewHud {
+public class PreviewHud implements HudElement {
     private final Minecraft minecraft;
     private final SignPreviewHud signPreviewHud;
     private final ItemFrameMapPreviewHud itemFrameMapPreviewHud;
+    private float tickDelta;
 
     public PreviewHud(Minecraft minecraft) {
         this.minecraft = minecraft;
         signPreviewHud = new SignPreviewHud(minecraft);
         itemFrameMapPreviewHud = new ItemFrameMapPreviewHud(minecraft);
+        tickDelta = 1F;
     }
 
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker tickCounter) {
+    @Override
+    public void update(DeltaTracker deltaTracker) {
+        tickDelta = deltaTracker.getGameTimeDeltaPartialTick(true);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         if (!SignPreview.KEY_BINDING_PREVIEW.isDown()) return;
 
         var camera = minecraft.getCameraEntity();
         var level = minecraft.level;
         if (camera == null || level == null) return;
         double maxDistance = SignPreview.CONFIG.maxPreviewDistance;
-        maxDistance = Double.isNaN(maxDistance) ? 0.0 : Mth.clamp(maxDistance, 0.0, 128.0);
-        float tickDelta = tickCounter.getGameTimeDeltaPartialTick(true);
+        maxDistance = Double.isNaN(maxDistance) ? 0.0 : Math.clamp(maxDistance, 0.0, 128.0);
 
-        var hitResult = LocalPlayerAccessor.invokePick(camera, maxDistance, maxDistance, tickDelta);
+        var hitResult = LocalPlayerAccessor.signpreview$invokePick(camera, maxDistance, maxDistance, tickDelta);
 
         switch (hitResult.getType()) {
             case BLOCK:

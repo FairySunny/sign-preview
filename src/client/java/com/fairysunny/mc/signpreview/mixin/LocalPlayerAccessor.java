@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(LocalPlayer.class)
 public interface LocalPlayerAccessor {
     @Invoker("pick")
-    static HitResult invokePick(Entity ignoredEntity, double ignoredD, double ignoredE, float ignoredF) {
+    static HitResult signpreview$invokePick(Entity ignoredEntity, double ignoredD, double ignoredE, float ignoredF) {
         throw new AssertionError();
     }
 }

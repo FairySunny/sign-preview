@@ -1,60 +1,17 @@
 package com.fairysunny.mc.signpreview.hud;
 
 import com.fairysunny.mc.signpreview.mixin.AbstractSignEditScreenAccessor;
+import com.fairysunny.mc.signpreview.mixin.HeaderAndFooterLayoutAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.font.TextFieldHelper;
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.gui.screens.inventory.HangingSignEditScreen;
 import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
-import org.apache.commons.lang3.function.Consumers;
-import org.apache.commons.lang3.function.Predicates;
-import org.apache.commons.lang3.function.Suppliers;
-
-import java.util.function.Consumer;
 
 public class SignPreviewHud {
-    private static class DummyTextFieldHelper extends TextFieldHelper {
-        DummyTextFieldHelper() {
-            super(() -> "", Consumers.nop(), Suppliers.nul(), Consumers.nop(), Predicates.falsePredicate());
-        }
-
-        @Override
-        public int getCursorPos() {
-            return -1;
-        }
-    }
-
-    private static class SignRenderer extends SignEditScreen implements Consumer<GuiGraphicsExtractor> {
-        SignRenderer(SignBlockEntity blockEntity, SignTextSlot slot, Minecraft minecraft) {
-            super(blockEntity, slot, minecraft.isTextFilteringEnabled());
-
-            width = minecraft.getWindow().getGuiScaledWidth();
-            ((AbstractSignEditScreenAccessor)this).signpreview$setSignField(new DummyTextFieldHelper());
-        }
-
-        @Override
-        public void accept(GuiGraphicsExtractor graphics) {
-            ((AbstractSignEditScreenAccessor)this).signpreview$invokeExtractSign(graphics);
-        }
-    }
-
-    private static class HangingSignRenderer extends HangingSignEditScreen implements Consumer<GuiGraphicsExtractor> {
-        HangingSignRenderer(SignBlockEntity blockEntity, SignTextSlot slot, Minecraft minecraft) {
-            super(blockEntity, slot, minecraft.isTextFilteringEnabled());
-
-            width = minecraft.getWindow().getGuiScaledWidth();
-            ((AbstractSignEditScreenAccessor)this).signpreview$setSignField(new DummyTextFieldHelper());
-        }
-
-        @Override
-        public void accept(GuiGraphicsExtractor graphics) {
-            ((AbstractSignEditScreenAccessor)this).signpreview$invokeExtractSign(graphics);
-        }
-    }
-
     private final Minecraft minecraft;
 
     public SignPreviewHud(Minecraft minecraft) {
@@ -62,13 +19,28 @@ public class SignPreviewHud {
     }
 
     public void render(GuiGraphicsExtractor graphics, SignBlockEntity blockEntity, SignTextSlot slot) {
-        Consumer<GuiGraphicsExtractor> renderer;
+        AbstractSignEditScreen screen;
         if (blockEntity instanceof HangingSignBlockEntity) {
-            renderer = new HangingSignRenderer(blockEntity, slot, minecraft);
+            screen = new HangingSignEditScreen(blockEntity, slot, minecraft.isTextFilteringEnabled());
         } else {
-            renderer = new SignRenderer(blockEntity, slot, minecraft);
+            screen = new SignEditScreen(blockEntity, slot, minecraft.isTextFilteringEnabled());
         }
+        @SuppressWarnings("DataFlowIssue")
+        AbstractSignEditScreenAccessor screenAccessor = (AbstractSignEditScreenAccessor)screen;
 
-        renderer.accept(graphics);
+        screen.width = minecraft.getWindow().getGuiScaledWidth();
+        screen.height = minecraft.getWindow().getGuiScaledHeight();
+        screenAccessor.signpreview$invokeInit();
+
+        // AbstractSignEditScreen.extractBackground
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(screen.width / 2F, screen.height / 2F);
+        screenAccessor.signpreview$invokeExtractSignBackground(graphics);
+        graphics.pose().popMatrix();
+
+        graphics.nextStratum();
+        ((HeaderAndFooterLayoutAccessor)screenAccessor.signpreview$getLayout())
+                .signpreview$getContentsFrame()
+                .visitChildren(child -> child.visitWidgets(widget -> widget.extractRenderState(graphics)));
     }
 }

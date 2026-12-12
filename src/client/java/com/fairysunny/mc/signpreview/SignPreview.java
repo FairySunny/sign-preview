@@ -32,6 +32,6 @@ public class SignPreview implements ClientModInitializer {
         }
 
         var previewHud = new PreviewHud(Minecraft.getInstance());
-        HudElementRegistry.addLast(HUD_LAYER_PREVIEW, previewHud::render);
+        HudElementRegistry.addLast(HUD_LAYER_PREVIEW, previewHud);
     }
 }
